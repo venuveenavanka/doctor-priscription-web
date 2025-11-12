@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1024" />
+    <title>Doctor Prescription</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="text-center my-4 no-print">
+      <button
+        class="btn btn-outline-primary mx-2 px-4 py-2"
+        onclick="window.print()"
+      >
+        🖨️ Print / Save as PDF
+      </button>
+    </div>
+
+    <div id="prescription">
+      <div class="a4-page">
+        <div class="page-content">
+          
+          <div id="doctor-header"></div>
+          <hr />
+      <!-- ============= Patient Info ============ -->
+          <div id="patient-info"></div>
+          <div id="visit-summary" class="visit-summary"></div>
+
+      <!-- ============= Complaints Section ============ -->
+          <div class="section-title">Complaints</div>
+          <table id="complaints-table">
+            <thead>
+              <tr>
+                <th>Sl.No</th>
+                <th>Complaint</th>
+                <th>Frequency</th>
+                <th>Severity</th>
+                <th>Duration</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+
+<!-- ============ Diagnosis Section ============ -->
+          <div class="section-title">Diagnosis</div>
+          <table id="diagnosis-table">
+            <thead>
+              <tr>
+                <th>Sl.No</th>
+                <th>Diagnosis</th>
+                <th>Duration</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+
+        </div>
+      </div>
+
+      <div class="a4-page">
+        <div class="page-content">
+
+          <!-- ============ Rx Section ============ -->
+          <div class="section-title">Rx</div>
+          <table id="medicine-table">
+            <thead>
+              <tr>
+                <th>Sl.No</th>
+                <th>Medicine</th>
+                <th>Dosage</th>
+                <th>When</th>
+                <th>Frequency</th>
+                <th>Duration</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+ <!-- ============= Frameworks Section =========== -->
+        <div id="framework-container"></div>
+
+<!-- ========= Notes  ======================== -->
+          <div class="notes-section">
+            <div class="notes-title">📝 Doctor's Notes & Instructions</div>
+            <div class="notes-content" id="doctor-notes"></div>
+          </div>
+
+          <div class="signature-section">
+            <div class="signature-box">
+              <div class="signature-line"></div>
+              <div><strong>Doctor's Signature</strong></div>
+              <div style="font-size: 11px; color: #666; margin-top: 5px">
+                Date: <span id="current-date"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============ Footer Section ============ -->
+          <div class="footer-section">
+            <div>
+            <div style="
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            ">
+            <img
+                src="assets/Scanner.png"
+                alt="Health Diary QR"
+                style="height: 90px; width: 90px;"
+            />
+            <p style="font-size: 12px; color: #555; margin-top: 5px;">
+                Scan for Health Diary App 
+            </p>
+            </div>
+
+
+            </div>
+           <div>
+            <p> 🌐<a href="https://www.yourwebsite.com" target="_blank">https://www.gethealthdiary.com</a> 
+            | 📞 +91 98765 43210 | ✉️ forpeople.up@gmail.com
+            </p> 
+           </div>
+    
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+      const BEARER = "2580|FoXjwC1TGb5TlZNF18FUCxMwXQofww7DchlFyVaK48db4aa8";
+      const urlParams = new URLSearchParams(window.location.search);
+      const visitId = urlParams.get("id") || 1;
+
+      function safeDateFormat(d) {
+        if (!d) return "—";
+        const dt = new Date(d);
+        if (isNaN(dt)) return d;
+        return dt.toLocaleDateString("en-IN");
+      }
+
+      function buildImageUrl(path) {
+        const fallback =
+          "https://www.gethealthdiary.com/assets/doctorProfile.png";
+        if (!path) return fallback;
+        if (path.startsWith("storage/"))
+          return `https://www.gethealthdiary.com/${path}`;
+        return `https://www.gethealthdiary.com/storage/${path}`;
+      }
+
+      // Fetch visit details
+      fetch(`https://www.gethealthdiary.com/api/v1/visits/get/all/${visitId}`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${BEARER}`,
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (!data || !data.status || !data.data) return;
+          const visitObj = Array.isArray(data.data) ? data.data[0] : data.data;
+          if (!visitObj) return;
+
+          const doctor = visitObj.doctor || {};
+          const user = visitObj.user || {};
+          const visit = visitObj;
+
+          // Doctor Header
+          const headerEl = document.getElementById("doctor-header");
+          const letterUrl = doctor.letter_header ? buildImageUrl(doctor.letter_header) : null;
+          const fallback ="https://www.gethealthdiary.com/assets/doctorProfile.png";
+        if(letterUrl){
+        headerEl.innerHTML = `<img class="doctor-letter" src="${letterUrl}" alt="Doctor Letter Header">`;
+        } else {
+          headerEl.innerHTML = `
+          <div class="header-section">
+            <div class="doctor-name">Dr. ${doctor.name || ''}</div>
+            <div class="doctor-details">
+              ${doctor.academic_details || 'MBBS, MD'} | Speciality: ${doctor.speciality || '-'} | Specialized Treatments: ${doctor.specialized_treatments || '-'}<br>
+              ${doctor.clinic_details || '-'} | Ph: ${doctor.phone || '-'}
+            </div>
+            <div class="prescription-title">PRESCRIPTION</div>
+          </div>
+        `;
+        }
+
+
+          // Patient info
+    document.getElementById("patient-info").innerHTML = `
+    <div class="row">
+      <div class="col-md-6">
+        <p><strong>Name:</strong> ${user.name ?? "—"}</p>
+        <p><strong>Gender:</strong> ${user.gender ?? "—"}</p>
+        <p><strong>DOB:</strong> ${user.dob ?? "—"}</p>
+        <p><strong>Mobile:</strong> ${user.mobile_number ?? "—"}</p>
+      </div>
+      <div class="col-md-6">
+        <p><strong>Visit Date:</strong> ${safeDateFormat(
+          visit.visited_date
+        )}</p>
+        <p><strong>Height:</strong> ${
+          visit.height ? visit.height + " ft" : "—"
+        }</p>
+        <p><strong>Weight:</strong> ${
+          visit.weight ? visit.weight + " kg" : "—"
+        }</p>
+        <p><strong>BP:</strong> ${
+          visit.bp ?? "—"
+        } &nbsp;&nbsp; <strong>Pulse:</strong> ${visit.pulse ?? "—"}</p>
+      </div>
+    </div>
+  `;
+
+          // Visit Summary
+          document.getElementById("visit-summary").innerHTML = `
+    <h6>🏥 Visit Summary</h6>
+    <div class="row">
+      <div class="col-md-4"><strong>Temperature:</strong> ${
+        visit.temperature ?? "—"
+      } °F</div>
+      <div class="col-md-4"><strong>Diabetic:</strong> ${
+        visit.is_diabetic ?? "—"
+      }</div>
+      <div class="col-md-4"><strong>Pregnant:</strong> ${
+        visit.is_pregnant ?? "—"
+      }</div>
+    </div>
+    <div class="row mt-2">
+      <div class="col-md-6"><strong>Tests Recommended:</strong> ${
+        visit.tests_list ?? "—"
+      }</div>
+      <div class="col-md-6"><strong>Next Visit:</strong> ${safeDateFormat(
+        visit.revisit_date
+      )}</div>
+    </div>
+  `;
+
+          // Complaints
+          const complaints = []; // if empty → table hidden
+          const complaintsSection = document.getElementById('complaints-section');
+          const complaintsTable = document.querySelector(
+            "#complaints-table tbody"
+          );
+          complaintsTable.innerHTML = "";
+          (visit.complaints || []).forEach((c, i) => {
+            complaintsTable.innerHTML += `<tr>
+      <td>${i + 1}</td>
+      <td>${c.complaint_name ?? "—"}</td>
+      <td>${c.frequency_name ?? "—"}</td>
+      <td>${c.severity_name ?? "—"}</td>
+      <td>${c.duration ?? "—"}</td>
+      <td>${safeDateFormat(c.date)}</td>
+    </tr>`;
+          });
+
+          // Diagnosis
+          const diagnosisTable = document.querySelector(
+            "#diagnosis-table tbody"
+          );
+          diagnosisTable.innerHTML = "";
+          (visit.diagnosis || []).forEach((d, i) => {
+            diagnosisTable.innerHTML += `<tr>
+      <td>${i + 1}</td>
+      <td>${d.diagnosis_name ?? "—"}</td>
+      <td>${d.duration ?? "—"}</td>
+      <td>${safeDateFormat(d.date)}</td>
+    </tr>`;
+          });
+
+          // Medicines
+          const medicineTable = document.querySelector("#medicine-table tbody");
+          medicineTable.innerHTML = "";
+          (visit.user_medicines || []).forEach((m, i) => {
+            medicineTable.innerHTML += `<tr>
+      <td>${i + 1}</td>
+      <td>${m.med_name ?? "—"}</td>
+      <td>${m.dosage ?? "—"}</td>
+      <td>${m.when_name ?? "—"}</td>
+      <td>${m.frequency_name ?? "—"}</td>
+      <td>${m.duration ? m.duration + " days" : "—"}</td>
+    </tr>`;
+          });
+
+
+
+        // Frame Works
+          const frameworkList = document.getElementById("framework-container");
+          let frameworkHTML = "";
+          (visit.frameworks || []).forEach((fw) => {
+            frameworkHTML += `
+            <div class="framework-list">
+              <div class="framework-item">
+                <div class="framework-name">${fw.fw_name}</div>
+                <div class="framework-desc">${fw.fw_desc}</div>
+              </div>
+              </div>
+            `;
+          });
+          frameworkList.innerHTML = frameworkHTML;
+
+
+          // Notes
+          const notesSection = document.getElementById("doctor-notes");
+          let notesHTML = "";
+          if (visit.visit_note)
+            notesHTML += `<p><strong>Visit Note:</strong> ${visit.visit_note}</p>`;
+          if (visit.doctor_tip)
+          console.log("Tip:", visit.doctor_tip);
+            notesHTML += `<p><strong>Doctor's Tip:</strong> ${visit.doctor_tip}</p>`;
+          if (!notesHTML) notesHTML = "<p>No additional notes provided.</p>";
+          notesSection.innerHTML = notesHTML;
+
+         
+     const createdAt = visit.created_at || visit.visited_date;
+    if (createdAt) {
+      const date = new Date(createdAt);
+      console.log("Created At:", createdAt, "Parsed Date:", date);
+      document.getElementById("current-date").textContent =
+        date.toLocaleDateString("en-IN"); // DD/MM/YYYY format
+    } else {
+      document.getElementById("current-date").textContent = "N/A";
+    }
+  })
+  .catch((err) => console.error(err));
+
+      // PDF Download
+      document
+        .getElementById("downloadPdfBtn")
+        .addEventListener("click", () => {
+          const element = document.getElementById("prescription");
+          html2pdf()
+            .set({
+              margin: 0,
+              filename: "Prescription.pdf",
+              image: { type: "jpeg", quality: 1 },
+              html2canvas: { scale: 2, useCORS: true },
+              jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+            })
+            .from(element)
+            .save();
+        });
+    </script>
+  </body>
+</html>

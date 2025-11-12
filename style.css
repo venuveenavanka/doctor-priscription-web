@@ -1,0 +1,324 @@
+
+      @page {
+        size: A4;
+        margin: 12mm;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: #f8f9fa;
+        font-family: Arial, sans-serif;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      /* A4 Page */
+      .a4-page {
+        position: relative;
+        width: 210mm;
+        min-height: 297mm;
+        margin: 20px auto;
+        background: white;
+        box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
+        padding: 22px;
+        flex-direction: column;
+        box-sizing: border-box;
+        page-break-after: always !important;
+        position: relative;
+      }
+
+       .header-section {
+      text-align: center;
+      border-bottom: 3px solid #2c3e50;
+      padding-bottom: 15px;
+      margin-bottom: 20px;
+    }
+    
+    .doctor-name {
+      font-size: 24px;
+      font-weight: bold;
+      color: #2c3e50;
+      margin-bottom: 5px;
+    }
+    
+    .doctor-details {
+      font-size: 14px;
+      color: #7f8c8d;
+      margin-bottom: 10px;
+    }
+    
+    .prescription-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #e74c3c;
+      border: 2px solid #e74c3c;
+      padding: 8px 15px;
+      display: inline-block;
+      border-radius: 5px;
+    }
+
+
+      /* Prevent splitting these inside page */
+      .doctor-header,
+      #patient-info,
+      .visit-summary,
+      .notes-section,
+      .signature-section {
+        page-break-inside: avoid;
+      }
+
+
+
+      /* Doctor Header */
+      .doctor-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      .doctor-letter {
+        width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+      .doctor-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .doctor-info h2 {
+        margin: 0;
+        font-size: 20px;
+      }
+      .doctor-info .meta {
+        margin-top: 6px;
+        font-size: 13px;
+        color: #444;
+        line-height: 1.3;
+      }
+
+      /* Sections */
+      .section-title {
+        margin-top: 15px;
+        margin-bottom: 5px;
+        font-weight: bold;
+        font-size: 14px;
+      }
+      #patient-info {
+        border: 1px solid #e1e3e4;
+        background-color: #f4f5f7;
+        font-size: 14px;
+        padding: 14px;
+        line-height: 1.6;
+        border-radius: 5px;
+        margin-bottom: 14px;
+      }
+      #patient-info .col-md-6 {
+        width: 50% !important;
+        float: left !important;
+        display: block !important;
+        box-sizing: border-box !important;
+        padding-right: 15px !important;
+      }
+      #patient-info strong {
+        color: #000;
+      }
+      .visit-summary {
+        background-color: #faf9f9 !important;
+        border: 1px solid #d6dada !important;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 20px 0px;
+      }
+
+      .visit-summary h6 {
+        color: #0c5460;
+        font-weight: bold;
+        margin-bottom: 10px;
+      }
+
+      .visit-summary .row {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        margin: 0 !important;
+        margin-bottom: 8px !important;
+      }
+
+      .visit-summary .col-md-4 {
+        width: 33.333% !important;
+        float: left !important;
+        display: block !important;
+        box-sizing: border-box !important;
+        padding-right: 10px !important;
+        margin-bottom: 5px !important;
+      }
+
+      .visit-summary .col-md-6 {
+        width: 50% !important;
+        float: left !important;
+        display: block !important;
+        box-sizing: border-box !important;
+        padding-right: 10px !important;
+        margin-bottom: 5px !important;
+      }
+
+ #framework-container {
+      gap: 20px;
+      margin-top: 20px;
+      border: 1px solid #d4d4cf;
+      border-radius: 8px;
+    }
+
+    .framework-item {
+      background: #fff;
+      border-radius: 15px;
+      padding: 20px;
+    }
+
+    .framework-name {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #000;
+      margin-bottom: 10px;
+    }
+
+    .framework-desc {
+      font-size: 0.95rem;
+      color: #555;
+      line-height: 1.6;
+      margin-top: 10px;
+    }
+
+    /* Notes Section */
+      
+      .notes-section {
+        /* background: #fff3cd4f; */
+        background-color: #f8f8f8 !important;
+        border: 1px solid #d4d4cf;
+        border-radius: 8px;
+        padding: 15px;
+        margin: 20px 0;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .notes-title {
+        font-weight: bold;
+        color: #856404;
+        margin-bottom: 10px;
+        font-size: 14px;
+      }
+      .notes-content {
+        color: #664d03;
+        line-height: 1.6;
+      }
+
+      /* Tables */
+      table {
+        page-break-inside: auto;
+        border-collapse: collapse;
+        width: 100%;
+      }
+      tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+      }
+      thead {
+        display: table-header-group;
+      }
+      tfoot {
+        display: table-footer-group;
+      }
+      th{
+        background-color: #f5f4f4;
+      }
+      th,
+      td {
+        padding: 5px;
+        text-align: left;
+        border: 1px solid #ccc;
+        font-size: 13px;
+      }
+
+      /* Signature */
+      .signature-section {
+        margin-top: 80px;
+        text-align: right;
+        page-break-inside: avoid;
+      }
+      .signature-box {
+        display: inline-block;
+        text-align: center;
+      }
+      .signature-line {
+        border-top: 1px solid #000;
+        width: 200px;
+        margin: 0 auto 5px auto;
+      }
+
+      /* Footer */
+      .footer-section {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: space-around; /* centers the text */
+        gap: 10px; /* space between image and text */
+        font-size: 12px;
+        color: #555;
+        page-break-inside: avoid;
+        margin-top: 10px;
+        bottom: 20px !important;
+        width: 100%;
+      }
+
+      .footer-section img {
+        height: 90px; /* adjust image size */
+        width: auto;
+        display: block;
+        border-radius: 10px;
+
+      }
+
+      /* Print fixes */
+      @media print {
+        .no-print {
+          display: none;
+        }
+        .a4-page {
+          box-shadow: none;
+          margin: 0;
+          width: 210mm;
+          height: 297mm;
+          padding: 22px; /* maintain same padding as screen */
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between; /* footer at bottom */
+          
+        }
+        .header-section {
+        border-bottom: 2px solid #2c3e50 !important;
+        color: #000 !important;
+      }
+
+      .doctor-name {
+        color: #2c3e50 !important;
+      }
+
+      .prescription-title {
+        color: #e74c3c !important;
+        border: 2px solid #e74c3c !important;
+      }
+
+        /* .page-content {
+          flex: 1 1 auto;
+        } */
+        html,
+        body {
+          height: 297mm;
+          margin: 0;
+          padding: 0;
+        }
+      }
+  
